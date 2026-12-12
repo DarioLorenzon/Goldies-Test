@@ -1,7 +1,7 @@
 /* =====================================
    GOLDIES
    Datei: csv.js
-   Version: 3.1.0
+   Version: 3.1.1
 ===================================== */
 
 async function loadCSV() {
@@ -35,8 +35,14 @@ function parseCSVFile(path, validate) {
             header: true,
             skipEmptyLines: true,
             complete: res => {
-                if (res.errors && res.errors.length) {
-                    reject(new Error(path + ": CSV-Fehler: " + res.errors[0].message));
+                // In kalender.csv sind Ort und Zeit optionale Spalten.
+                // PapaParse meldet deshalb bei Zeilen mit nur Datum und Typ
+                // "TooFewFields". Das ist in diesem Datenformat erwartbar.
+                const fatalErrors = (res.errors || []).filter(
+                    err => err.code !== "TooFewFields"
+                );
+                if (fatalErrors.length) {
+                    reject(new Error(path + ": CSV-Fehler: " + fatalErrors[0].message));
                     return;
                 }
                 try {
