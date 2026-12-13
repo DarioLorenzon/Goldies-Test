@@ -2,7 +2,7 @@
    GOLDIES
    -------------------------------------
    Datei: main.js
-   Version: 3.2.1
+   Version: 3.2.2
    Sichere Speicherung mit Transaktion und Änderungsabgleich
 ===================================== */
 
@@ -129,6 +129,27 @@ function applyCellChanges(base, local, target) {
             result[targetRow][targetCol] = after;
         }
     }
+    // Nach dem Zusammenführen die Reihenfolge der aktuellen Spielerliste
+    // wiederherstellen. Das ist auch wichtig, wenn eine frühere Version eine
+    // neue Spielerin bereits ans Ende des Firebase-Datensatzes angehängt hat.
+    // Personen, die nur im Serverbestand vorkommen, bleiben erhalten und
+    // werden hinter den bekannten CSV-Personen belassen.
+    const playerOrder = new Map();
+    for (let r = 2; r < local.length; r++) {
+        const name = String(local[r]?.[0] || "").trim();
+        if (name && !playerOrder.has(name)) playerOrder.set(name, r - 2);
+    }
+
+    const indexedRows = result.slice(2).map((row, index) => ({ row, index }));
+    indexedRows.sort((a, b) => {
+        const nameA = String(a.row?.[0] || "").trim();
+        const nameB = String(b.row?.[0] || "").trim();
+        const rankA = playerOrder.has(nameA) ? playerOrder.get(nameA) : Number.MAX_SAFE_INTEGER;
+        const rankB = playerOrder.has(nameB) ? playerOrder.get(nameB) : Number.MAX_SAFE_INTEGER;
+        return rankA - rankB || a.index - b.index;
+    });
+    result.splice(2, result.length - 2, ...indexedRows.map(item => item.row));
+
     return result;
 }
 
