@@ -2,7 +2,7 @@
    GOLDIES
    -------------------------------------
    Datei: main.js
-   Version: 3.2.0
+   Version: 3.2.1
    Sichere Speicherung mit Transaktion und Änderungsabgleich
 ===================================== */
 
@@ -76,8 +76,38 @@ function applyCellChanges(base, local, target) {
             // Spielerinnen). Die Zeile wird ergänzt, statt Änderungen zu verwerfen.
             const newRow = new Array((result[0] || []).length).fill("");
             newRow[0] = player;
-            result.push(newRow);
-            targetRow = result.length - 1;
+
+            // Die Reihenfolge aus der aktuellen CSV ist massgebend.
+            // Fehlende Spielerinnen vor der naechsten bekannten Person einfuegen,
+            // statt sie ans Tabellenende zu verschieben.
+            let insertAt = -1;
+            for (let next = r + 1; next < local.length; next++) {
+                const nextPlayer = String(local[next]?.[0] || "").trim();
+                if (nextPlayer && targetRows.has(nextPlayer)) {
+                    insertAt = targetRows.get(nextPlayer);
+                    break;
+                }
+            }
+
+            // Falls keine spaetere Person existiert, hinter der letzten
+            // bereits bekannten vorherigen Person einfuegen.
+            if (insertAt < 0) {
+                for (let prev = r - 1; prev >= 2; prev--) {
+                    const prevPlayer = String(local[prev]?.[0] || "").trim();
+                    if (prevPlayer && targetRows.has(prevPlayer)) {
+                        insertAt = targetRows.get(prevPlayer) + 1;
+                        break;
+                    }
+                }
+            }
+            if (insertAt < 0) insertAt = result.length;
+
+            result.splice(insertAt, 0, newRow);
+            // Nach dem Einfuegen haben sich die Zeilenindizes verschoben.
+            for (const [name, index] of targetRows.entries()) {
+                if (index >= insertAt) targetRows.set(name, index + 1);
+            }
+            targetRow = insertAt;
             targetRows.set(player, targetRow);
         }
 
