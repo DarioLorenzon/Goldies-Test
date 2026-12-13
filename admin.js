@@ -6,7 +6,7 @@
    admin.js
 
    Version:
-   3.0.0
+   3.2.0
 
    Beschreibung:
    Admin-Menü für Goldies
@@ -29,7 +29,7 @@ const APP = {
 
     name: "Goldies",
 
-    version: "3.1.0",
+    version: "3.2.0",
 
     admin: {
 

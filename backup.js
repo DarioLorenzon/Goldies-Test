@@ -1,7 +1,7 @@
 /* =====================================
    GOLDIES
    Datei: backup.js
-   Version: 3.1.0
+   Version: 3.2.0
 ===================================== */
 
 async function createDailyBackup() {
@@ -22,7 +22,7 @@ async function createDailyBackup() {
 
     await backupRef.set({
         created: firebase.firestore.FieldValue.serverTimestamp(),
-        version: "3.1.0",
+        version: "3.2.0",
         json: d.json,
         comments: d.comments || {}
     });

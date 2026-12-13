@@ -2,7 +2,7 @@
    GOLDIES
    -------------------------------------
    Datei: main.js
-   Version: 3.1.0
+   Version: 3.2.0
    Sichere Speicherung mit Transaktion und Änderungsabgleich
 ===================================== */
 
@@ -69,10 +69,16 @@ function applyCellChanges(base, local, target) {
             String(row?.[0] || "").trim() === player);
         if (!player || baseRow < 0) continue;
 
-        const targetRow = targetRows.get(player);
+        let targetRow = targetRows.get(player);
         if (targetRow === undefined) {
-            // Strukturänderungen gehören in "CSV synchronisieren", nicht in Autosave.
-            continue;
+            // Eine Person kann bereits in der aktuellen CSV stehen, aber im
+            // älteren Firestore-Datensatz noch fehlen (z.B. neu hinzugefügte
+            // Spielerinnen). Die Zeile wird ergänzt, statt Änderungen zu verwerfen.
+            const newRow = new Array((result[0] || []).length).fill("");
+            newRow[0] = player;
+            result.push(newRow);
+            targetRow = result.length - 1;
+            targetRows.set(player, targetRow);
         }
 
         for (let c = 1; c < (local[0] || []).length; c++) {

@@ -1,7 +1,7 @@
 /* =====================================
    GOLDIES
    Datei: csv.js
-   Version: 3.1.1
+   Version: 3.2.0
 ===================================== */
 
 async function loadCSV() {
@@ -28,9 +28,13 @@ async function loadCSV() {
     return table;
 }
 
+const CSV_ASSET_VERSION = "3.2.0";
+
 function parseCSVFile(path, validate) {
+    const separator = path.includes("?") ? "&" : "?";
+    const versionedPath = path + separator + "v=" + CSV_ASSET_VERSION;
     return new Promise((resolve, reject) => {
-        Papa.parse(path, {
+        Papa.parse(versionedPath, {
             download: true,
             header: true,
             delimiter: ",", // Explizit: kalender.csv und spieler.csv verwenden Kommas.
